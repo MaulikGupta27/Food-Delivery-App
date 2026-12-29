@@ -1,6 +1,6 @@
 # 🍔 FeastDash — Full-Stack Food Delivery Application
 
-A production-ready food delivery platform built with the **MERN** stack (MongoDB, Express, React, Node.js). Features a customer-facing ordering app, an admin dashboard for restaurant management, and a RESTful API backend with Stripe payments, JWT authentication, and Cloudinary image hosting.
+FeastDash connects a React storefront and an admin dashboard to one Express API and MongoDB database. Customers can build a cart as guests, sign in at checkout, choose Stripe or cash on delivery, and follow their order status.
 
 ---
 
@@ -13,14 +13,14 @@ A production-ready food delivery platform built with the **MERN** stack (MongoDB
 | ⚙️ Backend API | <https://food-delivery-app-45vo.onrender.com> |
 | 📖 Swagger Docs | <https://food-delivery-app-45vo.onrender.com/api-docs> |
 
-> **Note:** The backend is hosted on Render's free tier — the first request may take ~30 seconds to spin up.
+> **Note:** The Render backend can take about 30 seconds to start after inactivity. Allow the first menu request to finish before filtering dishes.
 
 ---
 
 ## 📐 Architecture
 
 ```
-food_delivery/
+Food-Delivery-App/
 ├── frontend/       # Customer-facing React SPA (Vite)
 ├── admin/          # Admin dashboard React SPA (Vite)
 ├── backend/        # Express REST API
@@ -40,14 +40,15 @@ food_delivery/
 ### Customer App (`frontend`)
 
 - 🔑 **User Authentication** — Sign up / login with JWT
-- 🍕 **Browse Menu** — Explore food items by category
-- 🛒 **Cart Management** — Add, remove, and adjust quantities
-- 💳 **Stripe Checkout** — Secure payment processing
-- 📦 **Order Tracking** — View order history and status
+- 🍕 **Menu search** matches names, descriptions and categories. Filter by diet or sort by price, rating or name.
+- 🛒 **Guest cart** persists across reloads. Signing in merges local items with the saved cart, keeping the higher quantity for each dish.
+- 💳 **Checkout** supports saved delivery addresses, Stripe and cash on delivery.
+- 📦 **Order history** shows progress through the delivery stages.
 - 📱 **Responsive Design** — Optimized for mobile and desktop
 
 ### Admin Dashboard (`admin`)
 
+- 📈 **Analytics** gives administrators an overview of store activity.
 - 🔐 **Admin Login** — Secret-key–protected authentication
 - ➕ **Add Food Items** — Upload images, set name / price / category / description
 - 📋 **List & Manage Items** — View, edit, or remove food items
@@ -73,7 +74,7 @@ food_delivery/
 | Frontend | React 19, React Router 7, Vite 7, Axios |
 | Admin | React 19, React Router 7, Vite 7, Axios, react-toastify |
 | Backend | Node.js 20+, Express 5, Mongoose 8, JWT, bcrypt |
-| Payments | Stripe |
+| Payments | Stripe, cash on delivery |
 | Images | Cloudinary, Multer |
 | Database | MongoDB (Atlas) |
 | API Docs | swagger-jsdoc, swagger-ui-express |
@@ -197,5 +198,3 @@ All available endpoints, request/response schemas, and authentication requiremen
 ## ☁️ Image Uploads (Cloudinary)
 
 Food images are uploaded to **Cloudinary** under the `food_delivery` folder. The backend uses **Multer** with in-memory storage to buffer uploads before streaming them to Cloudinary. Image URLs returned by the API are full HTTPS Cloudinary URLs.
-
-
