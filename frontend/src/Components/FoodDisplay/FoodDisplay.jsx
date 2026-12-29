@@ -7,11 +7,17 @@ import FoodItem from "../FoodItem/FoodItem";
 const confirmedDiet = (item) =>
   item.dietConfirmed === true && typeof item.isVeg === "boolean" ? item.isVeg : null;
 
-const FoodDisplay = ({ category }) => {
+const FoodDisplay = ({ category, onResetCategory }) => {
   const { food_list, menuStatus, retryMenu } = useContext(StoreContext);
   const [searchTerm, setSearchTerm] = useState("");
   const [dietFilter, setDietFilter] = useState("all"); // "all", "veg", "non-veg"
   const [sortBy, setSortBy] = useState("default"); // "default", "price-low", "price-high", "rating", "name"
+
+  const resetFilters = () => {
+    setSearchTerm("");
+    setDietFilter("all");
+    onResetCategory();
+  };
 
   const hasDietLabels = food_list.some((item) => confirmedDiet(item) !== null);
 
@@ -103,8 +109,8 @@ const FoodDisplay = ({ category }) => {
       <div className="food-toolbar">
         <div className="food-diet-filters">
           <button
-            className={`diet-filter-btn ${dietFilter === "all" ? "active" : ""}`}
-            onClick={() => setDietFilter("all")}
+            className={`diet-filter-btn ${dietFilter === "all" && category === "All" && !searchTerm ? "active" : ""}`}
+            onClick={resetFilters}
           >
             All Dishes
           </button>
@@ -170,10 +176,7 @@ const FoodDisplay = ({ category }) => {
           {(searchTerm || dietFilter !== "all" || category !== "All") && (
             <button
               className="btn-gradient reset-filters-btn"
-              onClick={() => {
-                setSearchTerm("");
-                setDietFilter("all");
-              }}
+              onClick={resetFilters}
             >
               Reset Filters
             </button>
