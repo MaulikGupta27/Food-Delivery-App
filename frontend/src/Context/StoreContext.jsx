@@ -153,15 +153,47 @@ const StoreContextProvider = (props) => {
         return totalAmount;
     };
 
-    useEffect(() => {
-        async function loadData() {
-            try {
-                const foodResponse = await axios.get(url + "/api/food/list");
-                setFoodList(foodResponse.data.data || []);
-            } catch (err) {
-                console.error("Failed to load food list:", err);
-            }
+    const [menuStatus, setMenuStatus] = useState("loading");
+    const [menuAttempt, setMenuAttempt] = useState(0);
+    const retryMenu = () => {
+        setMenuStatus("loading");
+        setMenuAttempt((attempt) => attempt + 1);
+    };
 
+    useEffect(() => {
+        const controller = new AbortController();
+        const slowTimer = setTimeout(() => setMenuStatus("slow"), 5000);
+
+        async function loadMenu() {
+            try {
+                const { data } = await axios.get(url + "/api/food/list", {
+                    signal: controller.signal,
+                    timeout: 60000,
+                });
+                if (controller.signal.aborted) return;
+                if (data?.success === false || !Array.isArray(data?.data)) {
+                    throw new Error("Invalid menu response");
+                }
+                setFoodList(data.data);
+                setMenuStatus("ready");
+            } catch (error) {
+                if (controller.signal.aborted) return;
+                console.error("Failed to load food list:", error);
+                setMenuStatus("error");
+            } finally {
+                clearTimeout(slowTimer);
+            }
+        }
+
+        void loadMenu();
+        return () => {
+            clearTimeout(slowTimer);
+            controller.abort();
+        };
+    }, [url, menuAttempt]);
+
+    useEffect(() => {
+        async function loadCart() {
             const localToken = localStorage.getItem("token");
             if (localToken) {
                 try {
@@ -185,11 +217,13 @@ const StoreContextProvider = (props) => {
                 }
             }
         }
-        void loadData();
+        void loadCart();
     }, [url, logout]);
 
     const contextValue = {
         food_list,
+        menuStatus,
+        retryMenu,
         cartItems,
         setCartItems,
         addToCart,

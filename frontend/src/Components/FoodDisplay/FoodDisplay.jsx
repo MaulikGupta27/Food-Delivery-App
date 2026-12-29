@@ -4,7 +4,7 @@ import { StoreContext } from "../../Context/storeContext";
 import FoodItem from "../FoodItem/FoodItem";
 
 const FoodDisplay = ({ category }) => {
-  const { food_list } = useContext(StoreContext);
+  const { food_list, menuStatus, retryMenu } = useContext(StoreContext);
   const [searchTerm, setSearchTerm] = useState("");
   const [dietFilter, setDietFilter] = useState("all"); // "all", "veg", "non-veg"
   const [sortBy, setSortBy] = useState("default"); // "default", "price-low", "price-high", "rating", "name"
@@ -47,9 +47,16 @@ const FoodDisplay = ({ category }) => {
           <h2 className="food-display-title">
             Top Dishes <span className="gradient-text">Near You</span>
           </h2>
-          <p className="food-display-subtitle">
-            Showing {filteredFoods.length} {filteredFoods.length === 1 ? "dish" : "dishes"}
-            {category !== "All" && ` in ${category}`}
+          <p className="food-display-subtitle" role="status">
+            {menuStatus === "loading" && "Loading the menu…"}
+            {menuStatus === "slow" && "The menu is taking longer than usual. The server may be starting up."}
+            {menuStatus === "error" && "We couldn’t load the menu. Please try again."}
+            {menuStatus === "ready" && (
+              <>
+                Showing {filteredFoods.length} {filteredFoods.length === 1 ? "dish" : "dishes"}
+                {category !== "All" && ` in ${category}`}
+              </>
+            )}
           </p>
         </div>
 
@@ -130,7 +137,23 @@ const FoodDisplay = ({ category }) => {
       </div>
 
       {/* Food Grid */}
-      {filteredFoods.length === 0 ? (
+      {menuStatus === "error" ? (
+        <div className="food-empty-state">
+          <button type="button" className="btn-gradient reset-filters-btn" onClick={retryMenu}>
+            Retry menu
+          </button>
+        </div>
+      ) : menuStatus !== "ready" ? (
+        <div className="food-display-grid" aria-hidden="true">
+          {Array.from({ length: 4 }, (_, index) => (
+            <div key={index} style={{ aspectRatio: "4 / 3", borderRadius: 16, background: "#eeeae6" }} />
+          ))}
+        </div>
+      ) : food_list.length === 0 ? (
+        <div className="food-empty-state">
+          <h3>No dishes are available right now.</h3>
+        </div>
+      ) : filteredFoods.length === 0 ? (
         <div className="food-empty-state">
           <div className="food-empty-icon">🍽️</div>
           <h3>No dishes found</h3>
