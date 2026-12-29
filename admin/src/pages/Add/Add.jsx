@@ -12,7 +12,7 @@ const Add = ({ url }) => {
     description: "",
     price: "",
     category: "Salad",
-    isVeg: true,
+    isVeg: null,
     isAvailable: true,
   });
 
@@ -35,7 +35,8 @@ const Add = ({ url }) => {
     formData.append("description", data.description);
     formData.append("price", Number(data.price));
     formData.append("category", data.category);
-    formData.append("isVeg", data.isVeg);
+    formData.append("dietConfirmed", data.isVeg !== null);
+    if (data.isVeg !== null) formData.append("isVeg", data.isVeg);
     formData.append("isAvailable", data.isAvailable);
     formData.append("image", image);
 
@@ -47,7 +48,7 @@ const Add = ({ url }) => {
           description: "",
           price: "",
           category: "Salad",
-          isVeg: true,
+          isVeg: null,
           isAvailable: true,
         });
         setImage(false);
@@ -150,17 +151,27 @@ const Add = ({ url }) => {
         <div className="add-toggles-row">
           <div className="diet-toggle-item">
             <span className="toggle-label">Dietary Type:</span>
-            <div className="diet-pill-selector">
+            <div className="diet-pill-selector" style={{ flexWrap: "wrap" }}>
               <button
                 type="button"
-                className={`diet-pill veg ${data.isVeg ? "active" : ""}`}
+                className={`diet-pill ${data.isVeg === null ? "active" : ""}`}
+                aria-pressed={data.isVeg === null}
+                onClick={() => setData({ ...data, isVeg: null })}
+              >
+                Unconfirmed
+              </button>
+              <button
+                type="button"
+                className={`diet-pill veg ${data.isVeg === true ? "active" : ""}`}
+                aria-pressed={data.isVeg === true}
                 onClick={() => setData({ ...data, isVeg: true })}
               >
                 🌱 Veg
               </button>
               <button
                 type="button"
-                className={`diet-pill non-veg ${!data.isVeg ? "active" : ""}`}
+                className={`diet-pill non-veg ${data.isVeg === false ? "active" : ""}`}
+                aria-pressed={data.isVeg === false}
                 onClick={() => setData({ ...data, isVeg: false })}
               >
                 🍗 Non-Veg
