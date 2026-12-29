@@ -15,6 +15,14 @@ const uploadBufferToCloudinary = (buffer) => {
     });
 };
 
+// Earlier forms preselected vegetarian. Only explicit selections count.
+const dietaryFields = ({ isVeg, dietConfirmed }) => {
+    const confirmed = dietConfirmed === true || dietConfirmed === "true";
+    const valid = [true, false, "true", "false"].includes(isVeg);
+    if (!confirmed || !valid) return { isVeg: null, dietConfirmed: false };
+    return { isVeg: isVeg === true || isVeg === "true", dietConfirmed: true };
+};
+
 // add food item to database
 const addFood = async (req, res) => {
     try {
@@ -24,7 +32,6 @@ const addFood = async (req, res) => {
 
         const result = await uploadBufferToCloudinary(req.file.buffer);
 
-        const isVeg = req.body.isVeg !== undefined ? String(req.body.isVeg) === "true" : true;
         const isAvailable = req.body.isAvailable !== undefined ? String(req.body.isAvailable) === "true" : true;
 
         const food = new foodModel({
@@ -33,7 +40,7 @@ const addFood = async (req, res) => {
             price: Number(req.body.price),
             category: req.body.category,
             image: result.secure_url,
-            isVeg,
+            ...dietaryFields(req.body),
             isAvailable,
             rating: Number(req.body.rating) || 4.5
         });
@@ -60,7 +67,9 @@ const updateFood = async (req, res) => {
         if (req.body.description) updateData.description = req.body.description;
         if (req.body.price !== undefined) updateData.price = Number(req.body.price);
         if (req.body.category) updateData.category = req.body.category;
-        if (req.body.isVeg !== undefined) updateData.isVeg = String(req.body.isVeg) === "true";
+        if (req.body.isVeg !== undefined || req.body.dietConfirmed !== undefined) {
+            Object.assign(updateData, dietaryFields(req.body));
+        }
         if (req.body.isAvailable !== undefined) updateData.isAvailable = String(req.body.isAvailable) === "true";
         if (req.body.rating !== undefined) updateData.rating = Number(req.body.rating);
 
