@@ -3,16 +3,23 @@ import "./FoodDisplay.css";
 import { StoreContext } from "../../Context/storeContext";
 import FoodItem from "../FoodItem/FoodItem";
 
+// Legacy menu entries defaulted to vegetarian even if no one selected a diet.
+const confirmedDiet = (item) =>
+  item.dietConfirmed === true && typeof item.isVeg === "boolean" ? item.isVeg : null;
+
 const FoodDisplay = ({ category }) => {
   const { food_list, menuStatus, retryMenu } = useContext(StoreContext);
   const [searchTerm, setSearchTerm] = useState("");
   const [dietFilter, setDietFilter] = useState("all"); // "all", "veg", "non-veg"
   const [sortBy, setSortBy] = useState("default"); // "default", "price-low", "price-high", "rating", "name"
 
+  const hasDietLabels = food_list.some((item) => confirmedDiet(item) !== null);
+
   const filteredFoods = useMemo(() => {
     return food_list.filter((item) => {
       // 1. Category filter
-      const matchesCategory = category === "All" || item.category === category;
+      const matchesCategory = category === "All" ||
+        (item.category === category && (category !== "Pure Veg" || confirmedDiet(item) === true));
 
       // 2. Search query filter (matches name or description)
       const query = searchTerm.trim().toLowerCase();
@@ -23,12 +30,8 @@ const FoodDisplay = ({ category }) => {
         (item.category && item.category.toLowerCase().includes(query));
 
       // 3. Diet filter
-      let matchesDiet = true;
-      if (dietFilter === "veg") {
-        matchesDiet = item.isVeg === true;
-      } else if (dietFilter === "non-veg") {
-        matchesDiet = item.isVeg === false;
-      }
+      const matchesDiet = dietFilter === "all" ||
+        confirmedDiet(item) === (dietFilter === "veg");
 
       return matchesCategory && matchesSearch && matchesDiet;
     }).sort((a, b) => {
@@ -105,18 +108,24 @@ const FoodDisplay = ({ category }) => {
           >
             All Dishes
           </button>
-          <button
-            className={`diet-filter-btn veg ${dietFilter === "veg" ? "active" : ""}`}
-            onClick={() => setDietFilter("veg")}
-          >
-            <span className="dot veg"></span> Pure Veg
-          </button>
-          <button
-            className={`diet-filter-btn non-veg ${dietFilter === "non-veg" ? "active" : ""}`}
-            onClick={() => setDietFilter("non-veg")}
-          >
-            <span className="dot non-veg"></span> Non-Veg
-          </button>
+          {hasDietLabels ? (
+            <>
+              <button
+                className={`diet-filter-btn veg ${dietFilter === "veg" ? "active" : ""}`}
+                onClick={() => setDietFilter("veg")}
+              >
+                <span className="dot veg"></span> Pure Veg
+              </button>
+              <button
+                className={`diet-filter-btn non-veg ${dietFilter === "non-veg" ? "active" : ""}`}
+                onClick={() => setDietFilter("non-veg")}
+              >
+                <span className="dot non-veg"></span> Non-Veg
+              </button>
+            </>
+          ) : menuStatus === "ready" && food_list.length > 0 ? (
+            <span className="food-display-subtitle">Dietary labels haven’t been confirmed yet.</span>
+          ) : null}
         </div>
 
         <div className="food-sort-box">
@@ -181,7 +190,7 @@ const FoodDisplay = ({ category }) => {
               description={item.description}
               image={item.image}
               isAvailable={item.isAvailable !== false}
-              isVeg={item.isVeg !== false}
+              isVeg={confirmedDiet(item)}
               rating={item.rating || 4.5}
             />
           ))}
