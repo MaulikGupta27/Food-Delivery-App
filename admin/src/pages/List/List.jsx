@@ -3,6 +3,9 @@ import { useEffect, useState, useMemo } from "react";
 import axios from "axios";
 import { toast } from "react-toastify";
 
+const confirmedDiet = (item) =>
+  item.dietConfirmed === true && typeof item.isVeg === "boolean" ? item.isVeg : null;
+
 const List = ({ url }) => {
   const [list, setList] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
@@ -15,7 +18,7 @@ const List = ({ url }) => {
     description: "",
     price: "",
     category: "Salad",
-    isVeg: true,
+    isVeg: null,
     isAvailable: true,
   });
   const [editImageFile, setEditImageFile] = useState(null);
@@ -80,7 +83,7 @@ const List = ({ url }) => {
       description: item.description,
       price: item.price,
       category: item.category,
-      isVeg: item.isVeg !== false,
+      isVeg: confirmedDiet(item),
       isAvailable: item.isAvailable !== false,
     });
     setEditImageFile(null);
@@ -97,7 +100,8 @@ const List = ({ url }) => {
     formData.append("description", editFormData.description);
     formData.append("price", Number(editFormData.price));
     formData.append("category", editFormData.category);
-    formData.append("isVeg", editFormData.isVeg);
+    formData.append("dietConfirmed", editFormData.isVeg !== null);
+    if (editFormData.isVeg !== null) formData.append("isVeg", editFormData.isVeg);
     formData.append("isAvailable", editFormData.isAvailable);
 
     if (editImageFile) {
@@ -200,7 +204,7 @@ const List = ({ url }) => {
         ) : (
           filteredList.map((item) => {
             const inStock = item.isAvailable !== false;
-            const isVeg = item.isVeg !== false;
+            const isVeg = confirmedDiet(item);
             return (
               <div className="list-table-format" key={item._id}>
                 <img
@@ -217,9 +221,13 @@ const List = ({ url }) => {
                 </div>
                 <p className="cat-col">{item.category}</p>
                 <div className="diet-col">
-                  <span className={`diet-pill ${isVeg ? "veg" : "non-veg"}`}>
-                    {isVeg ? "🌱 Veg" : "🍗 Non-Veg"}
-                  </span>
+                  {isVeg === null ? (
+                    <span>Unconfirmed</span>
+                  ) : (
+                    <span className={`diet-pill ${isVeg ? "veg" : "non-veg"}`}>
+                      {isVeg ? "🌱 Veg" : "🍗 Non-Veg"}
+                    </span>
+                  )}
                 </div>
                 <p className="price-col">₹{item.price}</p>
                 <div className="stock-col">
@@ -323,17 +331,27 @@ const List = ({ url }) => {
               <div className="form-row">
                 <div className="form-field">
                   <label>Diet Type</label>
-                  <div className="diet-pill-selector">
+                  <div className="diet-pill-selector" style={{ flexWrap: "wrap" }}>
                     <button
                       type="button"
-                      className={`diet-pill veg ${editFormData.isVeg ? "active" : ""}`}
+                      className={`diet-pill ${editFormData.isVeg === null ? "active" : ""}`}
+                      aria-pressed={editFormData.isVeg === null}
+                      onClick={() => setEditFormData({ ...editFormData, isVeg: null })}
+                    >
+                      Unconfirmed
+                    </button>
+                    <button
+                      type="button"
+                      className={`diet-pill veg ${editFormData.isVeg === true ? "active" : ""}`}
+                      aria-pressed={editFormData.isVeg === true}
                       onClick={() => setEditFormData({ ...editFormData, isVeg: true })}
                     >
                       🌱 Veg
                     </button>
                     <button
                       type="button"
-                      className={`diet-pill non-veg ${!editFormData.isVeg ? "active" : ""}`}
+                      className={`diet-pill non-veg ${editFormData.isVeg === false ? "active" : ""}`}
+                      aria-pressed={editFormData.isVeg === false}
                       onClick={() => setEditFormData({ ...editFormData, isVeg: false })}
                     >
                       🍗 Non-Veg

@@ -2,7 +2,7 @@ import "./FoodItem.css";
 import { useContext } from "react";
 import { StoreContext } from "../../Context/storeContext";
 
-const FoodItem = ({ id, name, price, description, image, isAvailable = true, isVeg = true, rating = 4.5 }) => {
+const FoodItem = ({ id, name, price, description, image, isAvailable = true, isVeg = null, rating = 4.5 }) => {
   const { cartItems, addToCart, removeFromCart, url } = useContext(StoreContext);
   const count = cartItems[id] || 0;
 
@@ -18,11 +18,13 @@ const FoodItem = ({ id, name, price, description, image, isAvailable = true, isV
         <div className="food-card-image-overlay"></div>
 
         {/* Veg / Non-Veg Indicator Badge */}
-        <div className="food-diet-badge" title={isVeg ? "Vegetarian" : "Non-Vegetarian"}>
-          <span className={`diet-icon ${isVeg ? "veg" : "non-veg"}`}>
-            <span className="diet-dot"></span>
-          </span>
-        </div>
+        {typeof isVeg === "boolean" && (
+          <div className="food-diet-badge" title={isVeg ? "Vegetarian" : "Non-Vegetarian"}>
+            <span className={`diet-icon ${isVeg ? "veg" : "non-veg"}`}>
+              <span className="diet-dot"></span>
+            </span>
+          </div>
+        )}
 
         {/* Out of Stock Pill */}
         {!isAvailable && (

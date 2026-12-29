@@ -28,8 +28,7 @@ Food-Delivery-App/
 │   ├── controllers/# Route handlers
 │   ├── middlewares/ # Auth (JWT) & admin-auth middleware
 │   ├── models/     # Mongoose schemas (User, Food, Order)
-│   ├── routes/     # API route definitions (with Swagger JSDoc)
-│   └── scripts/    # Migration utilities
+│   └── routes/     # API route definitions (with Swagger JSDoc)
 └── README.md
 ```
 
@@ -40,7 +39,7 @@ Food-Delivery-App/
 ### Customer App (`frontend`)
 
 - 🔑 **User Authentication** — Sign up / login with JWT
-- 🍕 **Menu search** matches names, descriptions and categories. Filter by diet or sort by price, rating or name.
+- 🍕 **Menu search** matches names, descriptions and categories. Sort by price, rating or name. Dietary filters include only dishes whose dietary type an admin has confirmed.
 - 🛒 **Guest cart** persists across reloads. Signing in merges local items with the saved cart, keeping the higher quantity for each dish.
 - 💳 **Checkout** supports saved delivery addresses, Stripe and cash on delivery.
 - 📦 **Order history** shows progress through the delivery stages.
@@ -50,7 +49,8 @@ Food-Delivery-App/
 
 - 📈 **Analytics** gives administrators an overview of store activity.
 - 🔐 **Admin Login** — Secret-key–protected authentication
-- ➕ **Add Food Items** — Upload images, set name / price / category / description
+- ➕ **Add Food Items** — Upload images and set the name, price, category and description.
+- **Dietary labels** — Select Veg or Non-Veg only after checking the ingredients. Leave the type unconfirmed when unsure. Older dishes remain visible under All Dishes without a dietary badge until reviewed.
 - 📋 **List & Manage Items** — View, edit, or remove food items
 - 📊 **Order Management** — View all orders and update delivery status
 - 🔔 **Toast Notifications** — Real-time feedback via react-toastify

@@ -27,7 +27,11 @@ const foodSchema = new mongoose.Schema({
     },
     isVeg: {
         type: Boolean,
-        default: true
+        default: null
+    },
+    dietConfirmed: {
+        type: Boolean,
+        default: false
     },
     rating: {
         type: Number,
